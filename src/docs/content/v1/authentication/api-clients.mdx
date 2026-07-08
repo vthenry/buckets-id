@@ -1,0 +1,48 @@
+---
+title: API clients
+description: Create one-time server credentials and exchange them for short-lived client JWTs.
+section: Authentication
+order: 50
+slug: /docs/v1/authentication/api-clients
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - GET /api/v1/api-clients
+  - POST /api/v1/api-clients
+  - POST /api/v1/auth/client-token
+keywords:
+  - server to server
+  - client secret
+  - client jwt
+---
+
+## When to use an API client
+
+Use an API client for trusted backend services that need to invoke the Integration API. Do not use API clients in React, mobile, desktop, or other distributable client applications where the secret can be extracted.
+
+## Create credentials
+
+An owner creates a named client. The creation response includes a public `client_id` and a one-time `client_secret`.
+
+<Callout type="warning" title="One-time secret">Copy the client secret into your secret manager immediately. buckets.id stores only a hash and cannot recover the original value.</Callout>
+
+## Request a client JWT
+
+```bash
+curl -X POST https://api.buckets.id/api/v1/auth/client-token \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }'
+```
+
+Use the returned token as a bearer token. It is short-lived and should be requested again when it expires.
+
+## Current V1 integration operations
+
+The V1 client JWT can retrieve photos by bucket or external entity identity and request an exact-object synchronization. Management operations such as storage configuration, mapping administration, review, and publication require a user JWT.
+
+## Rotation and revocation
+
+Create a replacement API client before removing an old credential from your integration. Deploy the new secret, verify token exchange, then disable or delete the previous client through the management surface when that control is available.

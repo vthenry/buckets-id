@@ -1,0 +1,64 @@
+---
+title: User authentication
+description: Use short-lived user JWTs with a rotating HttpOnly refresh cookie for dashboard and management API access.
+section: Authentication
+order: 40
+slug: /docs/v1/authentication/user-jwt
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/auth/login
+  - POST /api/v1/auth/refresh
+  - POST /api/v1/auth/logout
+keywords:
+  - jwt lifecycle
+  - refresh cookie
+  - bearer token
+---
+
+## Human access flow
+
+```text
+email + password
+      ↓
+short-lived access JWT + HttpOnly refresh cookie
+      ↓
+Authorization: Bearer <access_token>
+```
+
+The access token is intended for dashboard and user-authorized management operations. The frontend holds it in memory rather than `localStorage` or `sessionStorage`.
+
+## Sign in
+
+<EndpointLink method="POST" path="/api/v1/auth/login" operationId="login" tag="Authentication" />
+
+```json
+{
+  "email": "owner@example.com",
+  "password": "replace-with-a-strong-password"
+}
+```
+
+The response contains `access_token`, `token_type`, `expires_in`, user information, and organisation information. The refresh token is set only as an HttpOnly cookie scoped to the authentication route.
+
+## Refresh and logout
+
+When an access token expires, call `POST /api/v1/auth/refresh` with credentials included so the browser sends the refresh cookie. The server revokes the previous refresh session, creates a replacement session, and returns a new access token.
+
+Logout revokes the current refresh session and removes the cookie.
+
+<Callout type="warning" title="Cross-site configuration">Production deployments should use HTTPS, enable secure cookies, and allow credentials only from approved frontend origins.</Callout>
+
+## Permissions
+
+The bearer JWT identifies the user, organisation, and current role. Endpoint authorization remains server-side. Hiding a control in the dashboard is not a permission boundary.
+
+V1 uses three organisation roles:
+
+| Role | Capabilities |
+|---|---|
+| `owner` | Full organisation control. Owners manage team membership, tenant settings, storage connections, source systems, identity mappings, API clients, access tokens, media domains, buckets, categories, output formats, sync jobs, uploads, edit requests, reviews, and publication. |
+| `reviewer` | Content workflow access. Reviewers can view tenant content, create photos in existing buckets, upload image revisions, request and confirm edit jobs, approve or reject reviews, publish revisions, and unpublish photos. They cannot manage team membership, storage credentials, source systems, mappings, API clients, access tokens, domains, categories, output formats, or sync jobs. |
+| `viewer` | Read-only access to tenant content and dashboard state. Viewers cannot mutate resources, request edits, upload files, publish, approve, or change configuration. |
+
+`reviewer` is intentionally focused on media workflow, not system administration. Use `owner` for configuration and integration setup.

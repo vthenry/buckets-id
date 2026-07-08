@@ -1,0 +1,143 @@
+---
+title: Quickstart
+description: Complete a working V1 integration from account creation through exact-object synchronization and publication.
+section: Getting started
+order: 20
+slug: /docs/v1/quickstart
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/auth/register
+  - POST /api/v1/api-clients
+  - POST /api/v1/auth/client-token
+  - POST /api/v1/client/sync/object
+keywords:
+  - first integration
+  - curl
+  - client token
+---
+
+## Before you begin
+
+You need a V1 signup access code, a DigitalOcean Space, a Spaces access key with access to that Space, and one source image under the incoming prefix you plan to configure.
+
+<Callout type="warning" title="Keep credentials server-side">Never place a Spaces secret, API client secret, signup access code, or long-lived credential in browser code. The examples use fake placeholders only.</Callout>
+
+## 1. Create the organisation account
+
+<EndpointLink method="POST" path="/api/v1/auth/register" operationId="register" tag="Authentication" />
+
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "owner@example.com",
+    "password": "replace-with-a-strong-password",
+    "organization_name": "Example Studio",
+    "access_code": "YOUR_SIGNUP_ACCESS_CODE"
+  }'
+```
+
+Keep the returned user `access_token` in memory. The browser refresh flow uses an HttpOnly cookie; it does not expose the refresh token to JavaScript.
+
+## 2. Connect DigitalOcean Spaces
+
+Open **Console → Storage Connection** and enter the Space region, name, incoming prefix, managed prefix, access key, and secret. Save the connection, then run **Test connection**.
+
+The default prefix convention is:
+
+```text
+incoming/        # objects uploaded by your application or operators
+photo-platform/  # immutable originals, revisions, and variants managed by buckets.id
+```
+
+## 3. Create an API client
+
+<EndpointLink method="POST" path="/api/v1/api-clients" operationId="create_api_client" tag="API Clients" />
+
+```bash
+curl -X POST http://localhost:8000/api/v1/api-clients \
+  -H "Authorization: Bearer YOUR_USER_ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"production-sync"}'
+```
+
+Store the returned `client_secret` immediately. buckets.id stores only its hash and cannot display the secret again.
+
+## 4. Exchange the client credentials
+
+<EndpointLink method="POST" path="/api/v1/auth/client-token" operationId="client_token" tag="Authentication" />
+
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/client-token \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }'
+```
+
+Use the returned short-lived JWT as `Authorization: Bearer YOUR_CLIENT_ACCESS_TOKEN`.
+
+## 5. Create the identity mappings
+
+Create a micro bucket, a photo record, and the required mappings from your source system:
+
+```text
+external_entity_type  → for example model
+external_entity_id    → for example MODEL-182
+external_category_id  → for example PROFILE
+external_photo_id     → for example PHOTO-99
+```
+
+The object stored in Spaces must expose these four values as S3 user metadata using the hyphenated metadata keys documented in the external identity guide.
+
+## 6. Synchronize one object
+
+<EndpointLink method="POST" path="/api/v1/client/sync/object" operationId="client_sync_object" tag="Integration API" />
+
+<CodeTabs items={[
+  { label: 'cURL', language: 'bash', code: `curl -X POST http://localhost:8000/api/v1/client/sync/object \\
+  -H "Authorization: Bearer YOUR_CLIENT_ACCESS_TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"object_key":"incoming/models/MODEL-182/profile.jpg","mode":"import_mapped"}'` },
+  { label: 'TypeScript', language: 'typescript', code: `const response = await fetch('https://api.buckets.id/api/v1/client/sync/object', {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + clientAccessToken,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    object_key: 'incoming/models/MODEL-182/profile.jpg',
+    mode: 'import_mapped',
+  }),
+})
+
+const job = await response.json()` },
+  { label: 'Python', language: 'python', code: `import httpx
+
+response = httpx.post(
+    "https://api.buckets.id/api/v1/client/sync/object",
+    headers={"Authorization": f"Bearer {client_access_token}"},
+    json={
+        "object_key": "incoming/models/MODEL-182/profile.jpg",
+        "mode": "import_mapped",
+    },
+    timeout=30,
+)
+response.raise_for_status()
+job = response.json()` },
+]} />
+
+The endpoint returns `202 Accepted`. Synchronization continues asynchronously. Inspect the job in the dashboard or use the user-authenticated sync-job endpoint.
+
+## 7. Publish and deliver
+
+After import, inspect the photo and its immutable original revision. Publish the selected revision from the dashboard or the user-authenticated publishing endpoint. Delivery then becomes available through:
+
+```text
+GET /api/v1/media/{photo_id}
+GET /api/v1/media/{photo_id}?preset=square-400
+```
+
+Protected photos also require a scoped `token` query value.

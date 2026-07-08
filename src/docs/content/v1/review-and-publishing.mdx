@@ -1,0 +1,47 @@
+---
+title: Review and publishing
+description: Apply organisation review policy, approve or reject revisions, publish a selected revision, and roll back safely.
+section: Revisions and publishing
+order: 130
+slug: /docs/v1/review-and-publishing
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - GET /api/v1/reviews
+  - POST /api/v1/reviews/{review_id}/approve
+  - POST /api/v1/revisions/{revision_id}/publish
+keywords:
+  - approval before publish
+  - unpublish
+  - rollback
+---
+
+## Review policies
+
+V1 supports three organisation policies:
+
+| Policy | Behavior |
+|---|---|
+| `none` | A permitted user may publish without a review record |
+| `approval_before_publish` | Publication waits for approval |
+| `publish_while_under_review` | Publication may proceed while review remains pending |
+
+## Reviewer capabilities
+
+The `reviewer` role can participate directly in the content workflow: create photos in existing buckets, upload image revisions, request and confirm edits, approve or reject reviews, publish revisions, and unpublish photos.
+
+Reviewers cannot change organisation settings, invite team members, configure storage, create source systems, edit identity mappings, create API clients, manage access tokens, or run storage synchronization jobs.
+
+## Approve and reject
+
+Review decisions should record the reviewer, timestamp, status, and optional notes. Rejection does not erase the revision. A corrected edit can branch from any suitable base revision.
+
+## Publish
+
+Publishing selects one revision as the photo's delivered revision and sets public or protected access mode. Output variants are generated for the published revision according to assigned category formats.
+
+<Callout type="warning" title="Production action">Publishing changes the media delivered to clients. Confirm the photo, revision, access mode, review state, and output-format impact before executing the request.</Callout>
+
+## Unpublish and rollback
+
+Unpublishing removes the photo from delivery without deleting its revision history. Rollback publishes an earlier revision and queues or reuses variants belonging to that revision.

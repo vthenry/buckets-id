@@ -1,0 +1,790 @@
+[
+  {
+    "slug": "/docs/v1",
+    "title": "Introduction",
+    "description": "Understand how buckets.id adds identity, immutable revisions, workflow controls, and delivery to storage you already own.",
+    "section": "Getting started",
+    "order": 10,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [],
+    "keywords": [
+      "micro buckets",
+      "bring your own bucket",
+      "image identity"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "What buckets.id is",
+        "id": "what-bucketsid-is"
+      },
+      {
+        "depth": 2,
+        "text": "Bring your own bucket",
+        "id": "bring-your-own-bucket"
+      },
+      {
+        "depth": 2,
+        "text": "The V1 workflow",
+        "id": "the-v1-workflow"
+      },
+      {
+        "depth": 2,
+        "text": "Documentation and API reference",
+        "id": "documentation-and-api-reference"
+      }
+    ],
+    "searchableText": "What buckets.id is buckets.id is an identity-aware image infrastructure layer for applications that already keep media in S3-compatible object storage. You connect one DigitalOcean Space, map your own identifiers, and create a micro bucket for each model, member, property, product, listing, or other entity in your system. A micro bucket is not another physical S3 bucket. It is a logical resource that groups photos, immutable revisions, category rules, review state, publication state, and delivery controls around one external entity. YOUR APPLICATION external entity type + external entity id │ ▼ MICRO BUCKET photos → revisions → publish │ ▼ YOUR DIGITALOCEAN SPACE Bring your own bucket The V1 platform uses a BYOB model. Source objects and every buckets.id-managed revision remain in your DigitalOcean Space. buckets.id stores identity mappings, workflow state, checksums, metadata, and object keys, but your storage account remains the storage system of record. Clients should deliver media through buckets.id publication URLs rather than direct Space object URLs. This preserves review policy, protected access, output formats, watermarks, and future delivery controls. The V1 workflow Connect storage. Configure one DigitalOcean Spaces connection with an incoming prefix and a managed prefix. Map identity. Map your external entity, category, and photo IDs to buckets.id UUID resources. Synchronize. Request an exact-object, folder, or full incoming-prefix asynchronous sync. Create revisions. Keep the imported original immutable and create a new revision for every upload or confirmed AI edit. Review and publish. Publish a selected revision according to your organisation review policy. Deliver. Retrieve the published original or a configured output format through public or protected delivery. Documentation and API reference This documentation explains workflows, architecture, security decisions, and integration patterns. The Scalar API Reference is generated from the running FastAPI OpenAPI schema and is the exact contract for endpoint parameters and response bodies."
+  },
+  {
+    "slug": "/docs/v1/quickstart",
+    "title": "Quickstart",
+    "description": "Complete a working V1 integration from account creation through exact-object synchronization and publication.",
+    "section": "Getting started",
+    "order": 20,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/auth/register",
+      "POST /api/v1/api-clients",
+      "POST /api/v1/auth/client-token",
+      "POST /api/v1/client/sync/object"
+    ],
+    "keywords": [
+      "first integration",
+      "curl",
+      "client token"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Before you begin",
+        "id": "before-you-begin"
+      },
+      {
+        "depth": 2,
+        "text": "1. Create the organisation account",
+        "id": "1-create-the-organisation-account"
+      },
+      {
+        "depth": 2,
+        "text": "2. Connect DigitalOcean Spaces",
+        "id": "2-connect-digitalocean-spaces"
+      },
+      {
+        "depth": 2,
+        "text": "3. Create an API client",
+        "id": "3-create-an-api-client"
+      },
+      {
+        "depth": 2,
+        "text": "4. Exchange the client credentials",
+        "id": "4-exchange-the-client-credentials"
+      },
+      {
+        "depth": 2,
+        "text": "5. Create the identity mappings",
+        "id": "5-create-the-identity-mappings"
+      },
+      {
+        "depth": 2,
+        "text": "6. Synchronize one object",
+        "id": "6-synchronize-one-object"
+      },
+      {
+        "depth": 2,
+        "text": "7. Publish and deliver",
+        "id": "7-publish-and-deliver"
+      }
+    ],
+    "searchableText": "Before you begin You need a V1 signup access code, a DigitalOcean Space, a Spaces access key with access to that Space, and one source image under the incoming prefix you plan to configure. Never place a Spaces secret, API client secret, signup access code, or long-lived credential in browser code. The examples use fake placeholders only. 1. Create the organisation account Keep the returned user access token in memory. The browser refresh flow uses an HttpOnly cookie; it does not expose the refresh token to JavaScript. 2. Connect DigitalOcean Spaces Open Console → Storage Connection and enter the Space region, name, incoming prefix, managed prefix, access key, and secret. Save the connection, then run Test connection . The default prefix convention is: 3. Create an API client Store the returned client secret immediately. buckets.id stores only its hash and cannot display the secret again. 4. Exchange the client credentials Use the returned short-lived JWT as Authorization: Bearer YOUR CLIENT ACCESS TOKEN . 5. Create the identity mappings Create a micro bucket, a photo record, and the required mappings from your source system: The object stored in Spaces must expose these four values as S3 user metadata using the hyphenated metadata keys documented in the external identity guide. 6. Synchronize one object The endpoint returns 202 Accepted . Synchronization continues asynchronously. Inspect the job in the dashboard or use the user-authenticated sync-job endpoint. 7. Publish and deliver After import, inspect the photo and its immutable original revision. Publish the selected revision from the dashboard or the user-authenticated publishing endpoint. Delivery then becomes available through: Protected photos also require a scoped token query value."
+  },
+  {
+    "slug": "/docs/v1/concepts/core-concepts",
+    "title": "Core concepts",
+    "description": "Learn the resources and state transitions that make up the buckets.id V1 platform.",
+    "section": "Getting started",
+    "order": 30,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [],
+    "keywords": [
+      "organisation",
+      "photo revision",
+      "publication state"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Organisation and team member",
+        "id": "organisation-and-team-member"
+      },
+      {
+        "depth": 2,
+        "text": "Micro bucket",
+        "id": "micro-bucket"
+      },
+      {
+        "depth": 2,
+        "text": "Storage connection",
+        "id": "storage-connection"
+      },
+      {
+        "depth": 2,
+        "text": "Photo and revision",
+        "id": "photo-and-revision"
+      },
+      {
+        "depth": 2,
+        "text": "Review and publication state",
+        "id": "review-and-publication-state"
+      },
+      {
+        "depth": 2,
+        "text": "Output format",
+        "id": "output-format"
+      },
+      {
+        "depth": 2,
+        "text": "Access token",
+        "id": "access-token"
+      }
+    ],
+    "searchableText": "Organisation and team member An organisation is the tenant boundary for every bucket, mapping, storage connection, revision, API client, and access token. Team memberships grant one role per user inside the organisation. All database queries and authorization checks must remain organisation-scoped. Micro bucket A micro bucket represents one external entity. Its UUID is internal to buckets.id; your application continues to use external entity type and external entity id through a source-system mapping. A micro bucket may contain many photos across different categories. Archiving a bucket does not erase its revision history. Storage connection V1 supports one DigitalOcean Spaces connection per organisation. The connection defines: Field Purpose --- --- Region DigitalOcean datacenter region such as nyc3 or sgp1 Space name Physical S3-compatible bucket name Incoming prefix Source objects eligible for synchronization Managed prefix buckets.id-owned object-key namespace inside your Space Photo and revision A photo is the stable logical record used by applications and delivery URLs. A revision is an immutable stored object belonging to that photo. Original imports, manual uploads, and AI edits all create revisions; they never overwrite a prior revision. Review and publication state Review state answers whether a revision has been approved or rejected. Publication state answers which revision is currently delivered for a photo. These are separate concerns so an organisation can require approval before publication or temporarily publish while review remains pending. Output format An output format defines width, height, fit, file format, and quality for generated variants. A category may select which formats apply. Variants belong to a specific revision, not only to the photo. Access token A media access token is a hashed secret with an optional expiry and one or more scopes. V1 scopes can target a category, micro bucket, or photo. Tokens are used only for protected delivery; they are not API authentication credentials."
+  },
+  {
+    "slug": "/docs/v1/authentication/user-jwt",
+    "title": "User authentication",
+    "description": "Use short-lived user JWTs with a rotating HttpOnly refresh cookie for dashboard and management API access.",
+    "section": "Authentication",
+    "order": 40,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/auth/login",
+      "POST /api/v1/auth/refresh",
+      "POST /api/v1/auth/logout"
+    ],
+    "keywords": [
+      "jwt lifecycle",
+      "refresh cookie",
+      "bearer token"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Human access flow",
+        "id": "human-access-flow"
+      },
+      {
+        "depth": 2,
+        "text": "Sign in",
+        "id": "sign-in"
+      },
+      {
+        "depth": 2,
+        "text": "Refresh and logout",
+        "id": "refresh-and-logout"
+      },
+      {
+        "depth": 2,
+        "text": "Permissions",
+        "id": "permissions"
+      }
+    ],
+    "searchableText": "Human access flow The access token is intended for dashboard and user-authorized management operations. The frontend holds it in memory rather than localStorage or sessionStorage . Sign in The response contains access token , token type , expires in , user information, and organisation information. The refresh token is set only as an HttpOnly cookie scoped to the authentication route. Refresh and logout When an access token expires, call POST /api/v1/auth/refresh with credentials included so the browser sends the refresh cookie. The server revokes the previous refresh session, creates a replacement session, and returns a new access token. Logout revokes the current refresh session and removes the cookie. Production deployments should use HTTPS, enable secure cookies, and allow credentials only from approved frontend origins. Permissions The bearer JWT identifies the user, organisation, and current role. Endpoint authorization remains server-side. Hiding a control in the dashboard is not a permission boundary. V1 uses three organisation roles: Role Capabilities --- --- owner Full organisation control. Owners manage team membership, tenant settings, storage connections, source systems, identity mappings, API clients, access tokens, media domains, buckets, categories, output formats, sync jobs, uploads, edit requests, reviews, and publication. reviewer Content workflow access. Reviewers can view tenant content, create photos in existing buckets, upload image revisions, request and confirm edit jobs, approve or reject reviews, publish revisions, and unpublish photos. They cannot manage team membership, storage credentials, source systems, mappings, API clients, access tokens, domains, categories, output formats, or sync jobs. viewer Read-only access to tenant content and dashboard state. Viewers cannot mutate resources, request edits, upload files, publish, approve, or change configuration. reviewer is intentionally focused on media workflow, not system administration. Use owner for configuration and integration setup."
+  },
+  {
+    "slug": "/docs/v1/authentication/api-clients",
+    "title": "API clients",
+    "description": "Create one-time server credentials and exchange them for short-lived client JWTs.",
+    "section": "Authentication",
+    "order": 50,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "GET /api/v1/api-clients",
+      "POST /api/v1/api-clients",
+      "POST /api/v1/auth/client-token"
+    ],
+    "keywords": [
+      "server to server",
+      "client secret",
+      "client jwt"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "When to use an API client",
+        "id": "when-to-use-an-api-client"
+      },
+      {
+        "depth": 2,
+        "text": "Create credentials",
+        "id": "create-credentials"
+      },
+      {
+        "depth": 2,
+        "text": "Request a client JWT",
+        "id": "request-a-client-jwt"
+      },
+      {
+        "depth": 2,
+        "text": "Current V1 integration operations",
+        "id": "current-v1-integration-operations"
+      },
+      {
+        "depth": 2,
+        "text": "Rotation and revocation",
+        "id": "rotation-and-revocation"
+      }
+    ],
+    "searchableText": "When to use an API client Use an API client for trusted backend services that need to invoke the Integration API. Do not use API clients in React, mobile, desktop, or other distributable client applications where the secret can be extracted. Create credentials An owner creates a named client. The creation response includes a public client id and a one-time client secret . Copy the client secret into your secret manager immediately. buckets.id stores only a hash and cannot recover the original value. Request a client JWT Use the returned token as a bearer token. It is short-lived and should be requested again when it expires. Current V1 integration operations The V1 client JWT can retrieve photos by bucket or external entity identity and request an exact-object synchronization. Management operations such as storage configuration, mapping administration, review, and publication require a user JWT. Rotation and revocation Create a replacement API client before removing an old credential from your integration. Deploy the new secret, verify token exchange, then disable or delete the previous client through the management surface when that control is available."
+  },
+  {
+    "slug": "/docs/v1/storage/digitalocean-spaces",
+    "title": "DigitalOcean Spaces",
+    "description": "Configure the single V1 storage connection, prefixes, permissions, tests, and credential rotation.",
+    "section": "Storage",
+    "order": 60,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "GET /api/v1/storage-connection",
+      "PUT /api/v1/storage-connection",
+      "POST /api/v1/storage-connection/test"
+    ],
+    "keywords": [
+      "spaces",
+      "incoming prefix",
+      "managed prefix"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Required connection values",
+        "id": "required-connection-values"
+      },
+      {
+        "depth": 2,
+        "text": "Permissions",
+        "id": "permissions"
+      },
+      {
+        "depth": 2,
+        "text": "Incoming prefix",
+        "id": "incoming-prefix"
+      },
+      {
+        "depth": 2,
+        "text": "Managed prefix",
+        "id": "managed-prefix"
+      },
+      {
+        "depth": 2,
+        "text": "Connection testing",
+        "id": "connection-testing"
+      },
+      {
+        "depth": 2,
+        "text": "Credential rotation",
+        "id": "credential-rotation"
+      },
+      {
+        "depth": 2,
+        "text": "Browser CORS",
+        "id": "browser-cors"
+      }
+    ],
+    "searchableText": "Required connection values V1 supports one DigitalOcean Space per organisation. Provide its region, Space name, access key, secret key, incoming prefix, and managed prefix. An endpoint URL is derived from the region unless you explicitly configure one for a compatible environment. Never put credentials in documentation, screenshots, source control, frontend environment variables, or client-visible error messages. Permissions The Spaces key must be able to list eligible source objects, read source objects, write managed originals and revisions, read delivered objects, and inspect object metadata. Restrict the key to the required Space whenever your DigitalOcean configuration permits it. Incoming prefix The incoming prefix identifies source objects that synchronization is allowed to inspect. It is configurable per organisation and normalized to one trailing slash. Examples: Exact-object and prefix synchronization requests must remain inside this boundary. Managed prefix The managed prefix is reserved for buckets.id object keys. Imported originals, manual revisions, AI revisions, watermarked objects, and output variants are written beneath it. Your application should not overwrite or rename these objects directly. Connection testing Run the connection test after first setup and after credential, region, Space, or prefix changes. A successful test marks the connection active. A failed test keeps the error state available to the dashboard without returning the stored secret. Credential rotation Create a replacement Spaces access key. Update the connection with both the new access key ID and secret. Run the connection test and one preview synchronization. Revoke the previous key in DigitalOcean only after the new key succeeds. Browser CORS The normal synchronization and delivery paths run through the API and worker, so the Space does not need to be public. Add Space CORS rules only when a deliberate browser-to-Spaces upload flow requires them."
+  },
+  {
+    "slug": "/docs/v1/mappings/external-identities",
+    "title": "External identities",
+    "description": "Map required external entity, category, and photo IDs into stable buckets.id UUID resources.",
+    "section": "Identity and mappings",
+    "order": 70,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/mappings/buckets",
+      "POST /api/v1/mappings/categories",
+      "POST /api/v1/mappings/photos"
+    ],
+    "keywords": [
+      "external entity type",
+      "external photo id",
+      "source system"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Source systems",
+        "id": "source-systems"
+      },
+      {
+        "depth": 2,
+        "text": "Required entity mapping",
+        "id": "required-entity-mapping"
+      },
+      {
+        "depth": 2,
+        "text": "Category and photo mappings",
+        "id": "category-and-photo-mappings"
+      },
+      {
+        "depth": 2,
+        "text": "Object metadata",
+        "id": "object-metadata"
+      },
+      {
+        "depth": 2,
+        "text": "Mapping failures",
+        "id": "mapping-failures"
+      }
+    ],
+    "searchableText": "Source systems A source system defines the namespace that owns external identifiers. Use separate source systems when two upstream applications may reuse the same IDs. Required entity mapping Every micro bucket integration uses both: The type makes the identifier meaningful across domains. Examples include model , member , property , product , or listing . The external ID remains the value from your own database. Category and photo mappings Category mappings translate an upstream category ID to a buckets.id photo category. Photo mappings translate the tenant's required external photo ID to the stable buckets.id photo UUID. Photo mappings are required for mapped imports. This prevents path or filename conventions from silently becoming the identity source of truth. Object metadata An importable source object must include these S3 user metadata keys: DigitalOcean Spaces exposes S3 user metadata through the standard object metadata interface. Values must exactly match the mappings in the selected source system. Mapping failures Preview synchronization records whether an object is supported, mapped, unchanged, or unmapped. Import mode copies only objects whose required mappings resolve. An unmapped item does not create a guessed bucket, category, or photo. Create the micro bucket, photo record, and all mappings before uploading the source object or triggering import mapped synchronization."
+  },
+  {
+    "slug": "/docs/v1/buckets/creating-buckets",
+    "title": "Creating buckets",
+    "description": "Create a logical micro bucket for any external entity and attach categorized photo records.",
+    "section": "Micro buckets",
+    "order": 80,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/buckets",
+      "POST /api/v1/buckets/{bucket_id}/photos"
+    ],
+    "keywords": [
+      "bucket uuid",
+      "photo record",
+      "metadata"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Create the logical entity container",
+        "id": "create-the-logical-entity-container"
+      },
+      {
+        "depth": 2,
+        "text": "Add photos",
+        "id": "add-photos"
+      },
+      {
+        "depth": 2,
+        "text": "Archiving",
+        "id": "archiving"
+      }
+    ],
+    "searchableText": "Create the logical entity container A bucket requires a display name and may include tenant-defined JSON metadata. The returned UUID is the stable internal bucket identifier. Create an external entity mapping immediately after the bucket so your application can resolve it without storing the buckets.id UUID as its primary identity. Add photos A photo belongs to one bucket and one category. It may have a label and JSON metadata. A photo can exist before its first revision, which allows mappings to be prepared before source upload. Archiving Archiving removes the bucket from active lists but preserves photos, mappings, revisions, audit history, and any information required for a controlled restore or migration. Do not use archive as a substitute for a data-erasure workflow."
+  },
+  {
+    "slug": "/docs/v1/sync/exact-object",
+    "title": "Sync one photo",
+    "description": "Import one exact DigitalOcean Spaces object through an asynchronous, mapping-aware synchronization job.",
+    "section": "Synchronization",
+    "order": 90,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/client/sync/object",
+      "POST /api/v1/sync-jobs",
+      "GET /api/v1/sync-jobs/{job_id}"
+    ],
+    "keywords": [
+      "exact object",
+      "asynchronous job",
+      "duplicate detection"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "When to use exact-object sync",
+        "id": "when-to-use-exact-object-sync"
+      },
+      {
+        "depth": 2,
+        "text": "Request rules",
+        "id": "request-rules"
+      },
+      {
+        "depth": 2,
+        "text": "Job states",
+        "id": "job-states"
+      },
+      {
+        "depth": 2,
+        "text": "Duplicate and changed objects",
+        "id": "duplicate-and-changed-objects"
+      },
+      {
+        "depth": 2,
+        "text": "Retry guidance",
+        "id": "retry-guidance"
+      }
+    ],
+    "searchableText": "When to use exact-object sync Exact-object synchronization is the preferred integration path after your application uploads one known source image. It avoids scanning unrelated folders and gives the fastest mapping feedback. Request rules The object key must be inside the configured incoming prefix. Use the complete Space object key, not a public URL and not a local filesystem path. preview inspects metadata and mappings without importing. import mapped imports only when all required mappings resolve. Job states State Meaning --- --- queued Accepted and waiting for a worker running Discovery or import is in progress completed All eligible work completed completed with errors At least one item failed while the job still completed failed The job could not complete Duplicate and changed objects The worker compares known source object information and revision checksums. An unchanged mapped object is recorded without creating another revision. A changed object creates a new immutable original-import revision rather than overwriting the previous revision. Retry guidance Retry failed jobs only after fixing the underlying problem, such as missing metadata, missing mapping, invalid credentials, or a source object outside the prefix. Repeating a successful exact-object request should remain safe because duplicate content does not need another revision."
+  },
+  {
+    "slug": "/docs/v1/sync/prefix",
+    "title": "Sync a folder",
+    "description": "Scan one folder beneath the incoming prefix without scanning the organisation's entire source namespace.",
+    "section": "Synchronization",
+    "order": 100,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/sync-jobs"
+    ],
+    "keywords": [
+      "folder sync",
+      "prefix sync",
+      "reconciliation"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Prefix scope",
+        "id": "prefix-scope"
+      },
+      {
+        "depth": 2,
+        "text": "Preview before import",
+        "id": "preview-before-import"
+      },
+      {
+        "depth": 2,
+        "text": "Reconciliation",
+        "id": "reconciliation"
+      }
+    ],
+    "searchableText": "Prefix scope Prefix synchronization scans one selected folder beneath the configured incoming prefix. Use it for batch uploads, an entity-specific folder, or a controlled retry set. The requested prefix must not escape the incoming boundary. Normalize application-generated prefixes and do not accept arbitrary user path traversal segments. Preview before import Run preview mode after onboarding a new folder convention or source system. Review mapped, unmapped, unsupported, and unchanged counts before creating an import mapped job. Reconciliation A prefix job is useful for reconciling an upstream folder after temporary worker downtime. It should not rely on object list order, and pagination must continue until the complete selected prefix is scanned."
+  },
+  {
+    "slug": "/docs/v1/sync/all",
+    "title": "Sync all",
+    "description": "Reconcile every object under the configured incoming prefix with an asynchronous full-scope job.",
+    "section": "Synchronization",
+    "order": 110,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/sync-jobs"
+    ],
+    "keywords": [
+      "full sync",
+      "incoming prefix",
+      "source deletion"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Full incoming-prefix scope",
+        "id": "full-incoming-prefix-scope"
+      },
+      {
+        "depth": 2,
+        "text": "Operational guidance",
+        "id": "operational-guidance"
+      },
+      {
+        "depth": 2,
+        "text": "Source deletion behavior",
+        "id": "source-deletion-behavior"
+      },
+      {
+        "depth": 2,
+        "text": "Safe scheduling",
+        "id": "safe-scheduling"
+      }
+    ],
+    "searchableText": "Full incoming-prefix scope A full synchronization scans every object under the configured incoming prefix. It is intended for initial onboarding, scheduled reconciliation, or recovery after a long interruption. Operational guidance Full scans can process many objects and always run asynchronously. Do not keep an HTTP request open while processing. Poll job state at a reasonable interval or surface the job in the dashboard. Run a preview before the first import and after major mapping changes. Prefer exact-object synchronization for normal event-driven uploads. Source deletion behavior Deleting a source object does not delete imported immutable revisions automatically. The managed copy and buckets.id history remain available until an explicit retention or deletion workflow removes them. This prevents a source cleanup job from silently destroying publication history. Safe scheduling Avoid starting overlapping full imports for the same organisation. Use one active reconciliation job, record its completion cursor and counts, then schedule the next run."
+  },
+  {
+    "slug": "/docs/v1/revisions",
+    "title": "Revisions and AI editing",
+    "description": "Preserve immutable originals, confirm edit proposals, and branch every change into a new revision.",
+    "section": "Revisions and publishing",
+    "order": 120,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/photos/{photo_id}/edit-proposals",
+      "POST /api/v1/edit-jobs/{job_id}/confirm"
+    ],
+    "keywords": [
+      "immutable original",
+      "edit proposal",
+      "revision branching"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Immutable originals",
+        "id": "immutable-originals"
+      },
+      {
+        "depth": 2,
+        "text": "Edit proposal flow",
+        "id": "edit-proposal-flow"
+      },
+      {
+        "depth": 2,
+        "text": "Branching",
+        "id": "branching"
+      },
+      {
+        "depth": 2,
+        "text": "Rollback",
+        "id": "rollback"
+      }
+    ],
+    "searchableText": "Immutable originals A synchronized original is never overwritten. Manual uploads and AI results also create new revision records with their own object key, checksum, content type, size, dimensions, and creation metadata. Edit proposal flow Choose a base revision. Submit a natural-language edit instruction. Review the interpreted proposal returned by the API. Explicitly confirm the edit job. The worker creates a new object and reports a new revision. AI processing must not begin when the proposal is first created. Confirmation is the auditable boundary between interpretation and billable or destructive processing. Branching An edit may use any permitted earlier revision as its base. The resulting revision stores parent revision id , so the history can represent branches rather than only a single linear chain. Rollback Rollback means publishing an earlier revision. It does not delete the newer revision or mutate object contents. This keeps the complete history available for inspection and later republishing."
+  },
+  {
+    "slug": "/docs/v1/review-and-publishing",
+    "title": "Review and publishing",
+    "description": "Apply organisation review policy, approve or reject revisions, publish a selected revision, and roll back safely.",
+    "section": "Revisions and publishing",
+    "order": 130,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "GET /api/v1/reviews",
+      "POST /api/v1/reviews/{review_id}/approve",
+      "POST /api/v1/revisions/{revision_id}/publish"
+    ],
+    "keywords": [
+      "approval before publish",
+      "unpublish",
+      "rollback"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Review policies",
+        "id": "review-policies"
+      },
+      {
+        "depth": 2,
+        "text": "Reviewer capabilities",
+        "id": "reviewer-capabilities"
+      },
+      {
+        "depth": 2,
+        "text": "Approve and reject",
+        "id": "approve-and-reject"
+      },
+      {
+        "depth": 2,
+        "text": "Publish",
+        "id": "publish"
+      },
+      {
+        "depth": 2,
+        "text": "Unpublish and rollback",
+        "id": "unpublish-and-rollback"
+      }
+    ],
+    "searchableText": "Review policies V1 supports three organisation policies: Policy Behavior --- --- none A permitted user may publish without a review record approval before publish Publication waits for approval publish while under review Publication may proceed while review remains pending Reviewer capabilities The reviewer role can participate directly in the content workflow: create photos in existing buckets, upload image revisions, request and confirm edits, approve or reject reviews, publish revisions, and unpublish photos. Reviewers cannot change organisation settings, invite team members, configure storage, create source systems, edit identity mappings, create API clients, manage access tokens, or run storage synchronization jobs. Approve and reject Review decisions should record the reviewer, timestamp, status, and optional notes. Rejection does not erase the revision. A corrected edit can branch from any suitable base revision. Publish Publishing selects one revision as the photo's delivered revision and sets public or protected access mode. Output variants are generated for the published revision according to assigned category formats. Publishing changes the media delivered to clients. Confirm the photo, revision, access mode, review state, and output-format impact before executing the request. Unpublish and rollback Unpublishing removes the photo from delivery without deleting its revision history. Rollback publishes an earlier revision and queues or reuses variants belonging to that revision."
+  },
+  {
+    "slug": "/docs/v1/media/public",
+    "title": "Public delivery",
+    "description": "Deliver only the currently published revision or one of its generated output formats.",
+    "section": "Media delivery",
+    "order": 140,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "GET /api/v1/media/{photo_id}"
+    ],
+    "keywords": [
+      "public image url",
+      "output preset",
+      "cache control"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Delivery URL",
+        "id": "delivery-url"
+      },
+      {
+        "depth": 2,
+        "text": "Why not use direct Space URLs",
+        "id": "why-not-use-direct-space-urls"
+      },
+      {
+        "depth": 2,
+        "text": "Caching",
+        "id": "caching"
+      },
+      {
+        "depth": 2,
+        "text": "Watermarks",
+        "id": "watermarks"
+      },
+      {
+        "depth": 2,
+        "text": "Custom media domains",
+        "id": "custom-media-domains"
+      }
+    ],
+    "searchableText": "Delivery URL A public photo is delivered through the buckets.id media endpoint: Request a generated format by slug: Only the photo's current published revision id is eligible. Draft and rejected revisions are not delivered by changing an object key or query parameter. Why not use direct Space URLs Direct object URLs bypass publication state, protected access, output-format selection, watermark configuration, custom media domains, and future delivery policy. Treat object keys as storage implementation details. Caching The API returns cache headers appropriate for the current V1 delivery implementation. Clients should use the stable photo URL and allow buckets.id to resolve the currently published revision. Watermarks When watermarking is enabled, buckets.id applies the organisation watermark to generated delivery variants rather than altering the immutable source revision. Changing watermark settings affects future variant generation; regenerate or republish formats when an existing delivered variant must change. Custom media domains An organisation may configure a verified media hostname in the dashboard. Verification proves control of the hostname before it is used for delivery. Continue to build URLs from the delivery URL returned by the API rather than concatenating a hostname and object key yourself; this keeps custom-domain, publication, token, and output-format behavior consistent."
+  },
+  {
+    "slug": "/docs/v1/media/protected",
+    "title": "Protected delivery",
+    "description": "Issue scoped, expiring access tokens for non-public published photos.",
+    "section": "Media delivery",
+    "order": 150,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [
+      "POST /api/v1/access-tokens",
+      "GET /api/v1/media/{photo_id}"
+    ],
+    "keywords": [
+      "media token",
+      "token scope",
+      "protected image"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Token scopes",
+        "id": "token-scopes"
+      },
+      {
+        "depth": 2,
+        "text": "Request format",
+        "id": "request-format"
+      },
+      {
+        "depth": 2,
+        "text": "Distribution guidance",
+        "id": "distribution-guidance"
+      },
+      {
+        "depth": 2,
+        "text": "Revocation",
+        "id": "revocation"
+      }
+    ],
+    "searchableText": "Token scopes A protected media token can allow one category, one micro bucket, or one photo. It may include an expiry time. The server stores only a token hash and updates last-used metadata when a request succeeds. Request format The token is a media-delivery credential, not a user JWT or API client JWT. Distribution guidance Use short expiries when sharing outside your trusted backend. Avoid placing protected URLs in public pages, analytics payloads, referrer-bearing third-party links, support screenshots, or logs. Revocation Revoking the token blocks later requests without unpublishing the photo. Unpublishing blocks delivery regardless of token validity."
+  },
+  {
+    "slug": "/docs/v1/errors",
+    "title": "Errors and status codes",
+    "description": "Handle the shared error envelope, validation details, asynchronous states, and retryable failures.",
+    "section": "Reference",
+    "order": 160,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [],
+    "keywords": [
+      "error code",
+      "request id",
+      "422"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Error envelope",
+        "id": "error-envelope"
+      },
+      {
+        "depth": 2,
+        "text": "Validation errors",
+        "id": "validation-errors"
+      },
+      {
+        "depth": 2,
+        "text": "Common status codes",
+        "id": "common-status-codes"
+      },
+      {
+        "depth": 2,
+        "text": "Retry policy",
+        "id": "retry-policy"
+      }
+    ],
+    "searchableText": "Error envelope Public JSON errors use one machine-readable envelope: Use error.code for application behavior, message for humans, details for structured context, and request id when contacting support. Validation errors A 422 response also contains validation errors , with the input location, message, and validation type for each issue. Common status codes Status Meaning --- --- 200 / 201 Synchronous success or resource creation 202 Asynchronous job accepted 204 Success with no response body 400 Invalid request for the current state 401 Missing, invalid, or expired authentication 403 Authenticated but not permitted 404 Resource not found within the tenant boundary 409 Resource-state conflict or missing prerequisite 422 Request schema validation failure 502 Storage or another required upstream failed Retry policy Retry network failures, selected 502 responses, and failed asynchronous work only with bounded exponential backoff. Do not blindly retry 400 , 403 , 404 , or mapping-related 409 responses without correcting the request or configuration."
+  },
+  {
+    "slug": "/docs/v1/security",
+    "title": "Security",
+    "description": "Protect tenant data, storage credentials, JWTs, API client secrets, media tokens, and internal worker controls.",
+    "section": "Reference",
+    "order": 170,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [],
+    "keywords": [
+      "secret handling",
+      "tenant isolation",
+      "worker routes"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "Secret classes",
+        "id": "secret-classes"
+      },
+      {
+        "depth": 2,
+        "text": "Tenant isolation",
+        "id": "tenant-isolation"
+      },
+      {
+        "depth": 2,
+        "text": "Internal routes",
+        "id": "internal-routes"
+      },
+      {
+        "depth": 2,
+        "text": "Scalar request testing",
+        "id": "scalar-request-testing"
+      },
+      {
+        "depth": 2,
+        "text": "Reporting",
+        "id": "reporting"
+      }
+    ],
+    "searchableText": "Secret classes Treat these values as secrets: - signup access code; - DigitalOcean Spaces secret key; - API client secret; - refresh cookie; - user and client bearer JWTs; - protected media access tokens; and - worker service token. Never include them in documentation examples, screenshots, frontend bundles, analytics, exception traces, or source control. Tenant isolation Every authenticated management and integration query must constrain resources by the organisation ID from the verified token. A guessed UUID must not bypass tenant scoping. Internal routes Worker callbacks remain protected by application authentication and deployment network controls. They are excluded from OpenAPI and Scalar, but exclusion from documentation is not an authorization mechanism. Scalar request testing Scalar does not receive a prefilled production token, does not persist authentication by buckets.id configuration, does not use an external proxy, and has Agent/MCP functionality disabled for V1. Paste only short-lived test tokens into environments you trust. Reporting Include the affected environment, request ID, approximate time, and non-secret reproduction details in a security report. Rotate exposed credentials immediately rather than waiting for investigation to finish."
+  },
+  {
+    "slug": "/docs/v1/changelog",
+    "title": "Changelog",
+    "description": "Track documentation and public API contract changes for buckets.id V1.",
+    "section": "Reference",
+    "order": 180,
+    "api_version": "v1",
+    "updated_at": "2026-07-04",
+    "related_reference": [],
+    "keywords": [
+      "release notes",
+      "breaking change",
+      "api version"
+    ],
+    "headings": [
+      {
+        "depth": 2,
+        "text": "2026-07-04 — Documentation and API reference foundation",
+        "id": "2026-07-04-documentation-and-api-reference-foundation"
+      },
+      {
+        "depth": 2,
+        "text": "Versioning policy",
+        "id": "versioning-policy"
+      }
+    ],
+    "searchableText": "2026-07-04 — Documentation and API reference foundation - Added first-party versioned MDX documentation under /docs/v1 . - Added local title, heading, keyword, and body search. - Added Scalar at /reference with /openapi.json as its source. - Disabled built-in Swagger UI and ReDoc routes. - Added stable operation IDs, ordered tags, shared error schemas, server metadata, and documentation cross-links. - Excluded internal worker routes from the public OpenAPI document. - Added OpenAPI quality and reference-route tests. Versioning policy V1 documentation remains available while supported integrations depend on it. Future breaking contracts should publish a new documentation and reference version rather than silently replacing V1 behavior."
+  }
+]

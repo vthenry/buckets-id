@@ -1,0 +1,27 @@
+---
+title: Changelog
+description: Track documentation and public API contract changes for buckets.id V1.
+section: Reference
+order: 180
+slug: /docs/v1/changelog
+api_version: v1
+updated_at: 2026-07-04
+keywords:
+  - release notes
+  - breaking change
+  - api version
+---
+
+## 2026-07-04 — Documentation and API reference foundation
+
+- Added first-party versioned MDX documentation under `/docs/v1`.
+- Added local title, heading, keyword, and body search.
+- Added Scalar at `/reference` with `/openapi.json` as its source.
+- Disabled built-in Swagger UI and ReDoc routes.
+- Added stable operation IDs, ordered tags, shared error schemas, server metadata, and documentation cross-links.
+- Excluded internal worker routes from the public OpenAPI document.
+- Added OpenAPI quality and reference-route tests.
+
+## Versioning policy
+
+V1 documentation remains available while supported integrations depend on it. Future breaking contracts should publish a new documentation and reference version rather than silently replacing V1 behavior.

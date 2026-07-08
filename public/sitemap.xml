@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://buckets.id/docs/v1</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/quickstart</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/concepts/core-concepts</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/authentication/user-jwt</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/authentication/api-clients</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/storage/digitalocean-spaces</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/mappings/external-identities</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/buckets/creating-buckets</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/sync/exact-object</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/sync/prefix</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/sync/all</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/revisions</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/review-and-publishing</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/media/public</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/media/protected</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/errors</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/security</loc><lastmod>2026-07-04</lastmod></url>
+  <url><loc>https://buckets.id/docs/v1/changelog</loc><lastmod>2026-07-04</lastmod></url>
+</urlset>

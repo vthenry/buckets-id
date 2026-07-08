@@ -1,0 +1,52 @@
+---
+title: Introduction
+description: Understand how buckets.id adds identity, immutable revisions, workflow controls, and delivery to storage you already own.
+section: Getting started
+order: 10
+slug: /docs/v1
+api_version: v1
+updated_at: 2026-07-04
+keywords:
+  - micro buckets
+  - bring your own bucket
+  - image identity
+---
+
+## What buckets.id is
+
+buckets.id is an identity-aware image infrastructure layer for applications that already keep media in S3-compatible object storage. You connect one DigitalOcean Space, map your own identifiers, and create a **micro bucket** for each model, member, property, product, listing, or other entity in your system.
+
+A micro bucket is not another physical S3 bucket. It is a logical resource that groups photos, immutable revisions, category rules, review state, publication state, and delivery controls around one external entity.
+
+<Diagram>{`YOUR APPLICATION
+  external_entity_type + external_entity_id
+                    │
+                    ▼
+              MICRO BUCKET
+       photos → revisions → publish
+                    │
+                    ▼
+        YOUR DIGITALOCEAN SPACE`}</Diagram>
+
+## Bring your own bucket
+
+The V1 platform uses a BYOB model. Source objects and every buckets.id-managed revision remain in your DigitalOcean Space. buckets.id stores identity mappings, workflow state, checksums, metadata, and object keys, but your storage account remains the storage system of record.
+
+<Callout type="success" title="Storage ownership">Clients should deliver media through buckets.id publication URLs rather than direct Space object URLs. This preserves review policy, protected access, output formats, watermarks, and future delivery controls.</Callout>
+
+## The V1 workflow
+
+<Steps>
+  <div><strong>Connect storage.</strong><p>Configure one DigitalOcean Spaces connection with an incoming prefix and a managed prefix.</p></div>
+  <div><strong>Map identity.</strong><p>Map your external entity, category, and photo IDs to buckets.id UUID resources.</p></div>
+  <div><strong>Synchronize.</strong><p>Request an exact-object, folder, or full incoming-prefix asynchronous sync.</p></div>
+  <div><strong>Create revisions.</strong><p>Keep the imported original immutable and create a new revision for every upload or confirmed AI edit.</p></div>
+  <div><strong>Review and publish.</strong><p>Publish a selected revision according to your organisation review policy.</p></div>
+  <div><strong>Deliver.</strong><p>Retrieve the published original or a configured output format through public or protected delivery.</p></div>
+</Steps>
+
+## Documentation and API reference
+
+This documentation explains workflows, architecture, security decisions, and integration patterns. The Scalar API Reference is generated from the running FastAPI OpenAPI schema and is the exact contract for endpoint parameters and response bodies.
+
+<EndpointLink method="OPEN" path="/reference" />

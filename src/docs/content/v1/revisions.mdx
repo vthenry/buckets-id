@@ -1,0 +1,40 @@
+---
+title: Revisions and AI editing
+description: Preserve immutable originals, confirm edit proposals, and branch every change into a new revision.
+section: Revisions and publishing
+order: 120
+slug: /docs/v1/revisions
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/photos/{photo_id}/edit-proposals
+  - POST /api/v1/edit-jobs/{job_id}/confirm
+keywords:
+  - immutable original
+  - edit proposal
+  - revision branching
+---
+
+## Immutable originals
+
+A synchronized original is never overwritten. Manual uploads and AI results also create new revision records with their own object key, checksum, content type, size, dimensions, and creation metadata.
+
+## Edit proposal flow
+
+<Steps>
+  <div>Choose a base revision.</div>
+  <div>Submit a natural-language edit instruction.</div>
+  <div>Review the interpreted proposal returned by the API.</div>
+  <div>Explicitly confirm the edit job.</div>
+  <div>The worker creates a new object and reports a new revision.</div>
+</Steps>
+
+AI processing must not begin when the proposal is first created. Confirmation is the auditable boundary between interpretation and billable or destructive processing.
+
+## Branching
+
+An edit may use any permitted earlier revision as its base. The resulting revision stores `parent_revision_id`, so the history can represent branches rather than only a single linear chain.
+
+## Rollback
+
+Rollback means publishing an earlier revision. It does not delete the newer revision or mutate object contents. This keeps the complete history available for inspection and later republishing.

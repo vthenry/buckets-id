@@ -1,0 +1,57 @@
+---
+title: External identities
+description: Map required external entity, category, and photo IDs into stable buckets.id UUID resources.
+section: Identity and mappings
+order: 70
+slug: /docs/v1/mappings/external-identities
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/mappings/buckets
+  - POST /api/v1/mappings/categories
+  - POST /api/v1/mappings/photos
+keywords:
+  - external entity type
+  - external photo id
+  - source system
+---
+
+## Source systems
+
+A source system defines the namespace that owns external identifiers. Use separate source systems when two upstream applications may reuse the same IDs.
+
+## Required entity mapping
+
+Every micro bucket integration uses both:
+
+```text
+external_entity_type
+external_entity_id
+```
+
+The type makes the identifier meaningful across domains. Examples include `model`, `member`, `property`, `product`, or `listing`. The external ID remains the value from your own database.
+
+## Category and photo mappings
+
+Category mappings translate an upstream category ID to a buckets.id photo category. Photo mappings translate the tenant's required external photo ID to the stable buckets.id photo UUID.
+
+Photo mappings are required for mapped imports. This prevents path or filename conventions from silently becoming the identity source of truth.
+
+## Object metadata
+
+An importable source object must include these S3 user metadata keys:
+
+```text
+external-entity-type
+external-entity-id
+external-category-id
+external-photo-id
+```
+
+DigitalOcean Spaces exposes S3 user metadata through the standard object metadata interface. Values must exactly match the mappings in the selected source system.
+
+## Mapping failures
+
+Preview synchronization records whether an object is supported, mapped, unchanged, or unmapped. Import mode copies only objects whose required mappings resolve. An unmapped item does not create a guessed bucket, category, or photo.
+
+<Callout title="Recommended order">Create the micro bucket, photo record, and all mappings before uploading the source object or triggering `import_mapped` synchronization.</Callout>

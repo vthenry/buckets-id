@@ -1,0 +1,40 @@
+---
+title: Sync all
+description: Reconcile every object under the configured incoming prefix with an asynchronous full-scope job.
+section: Synchronization
+order: 110
+slug: /docs/v1/sync/all
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/sync-jobs
+keywords:
+  - full sync
+  - incoming prefix
+  - source deletion
+---
+
+## Full incoming-prefix scope
+
+A full synchronization scans every object under the configured incoming prefix. It is intended for initial onboarding, scheduled reconciliation, or recovery after a long interruption.
+
+```json
+{
+  "scope": "all",
+  "mode": "preview"
+}
+```
+
+## Operational guidance
+
+Full scans can process many objects and always run asynchronously. Do not keep an HTTP request open while processing. Poll job state at a reasonable interval or surface the job in the dashboard.
+
+Run a preview before the first import and after major mapping changes. Prefer exact-object synchronization for normal event-driven uploads.
+
+## Source deletion behavior
+
+Deleting a source object does not delete imported immutable revisions automatically. The managed copy and buckets.id history remain available until an explicit retention or deletion workflow removes them. This prevents a source cleanup job from silently destroying publication history.
+
+## Safe scheduling
+
+Avoid starting overlapping full imports for the same organisation. Use one active reconciliation job, record its completion cursor and counts, then schedule the next run.

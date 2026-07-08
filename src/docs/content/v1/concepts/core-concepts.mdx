@@ -1,0 +1,50 @@
+---
+title: Core concepts
+description: Learn the resources and state transitions that make up the buckets.id V1 platform.
+section: Getting started
+order: 30
+slug: /docs/v1/concepts/core-concepts
+api_version: v1
+updated_at: 2026-07-04
+keywords:
+  - organisation
+  - photo revision
+  - publication state
+---
+
+## Organisation and team member
+
+An organisation is the tenant boundary for every bucket, mapping, storage connection, revision, API client, and access token. Team memberships grant one role per user inside the organisation. All database queries and authorization checks must remain organisation-scoped.
+
+## Micro bucket
+
+A micro bucket represents one external entity. Its UUID is internal to buckets.id; your application continues to use `external_entity_type` and `external_entity_id` through a source-system mapping.
+
+A micro bucket may contain many photos across different categories. Archiving a bucket does not erase its revision history.
+
+## Storage connection
+
+V1 supports one DigitalOcean Spaces connection per organisation. The connection defines:
+
+| Field | Purpose |
+|---|---|
+| Region | DigitalOcean datacenter region such as `nyc3` or `sgp1` |
+| Space name | Physical S3-compatible bucket name |
+| Incoming prefix | Source objects eligible for synchronization |
+| Managed prefix | buckets.id-owned object-key namespace inside your Space |
+
+## Photo and revision
+
+A photo is the stable logical record used by applications and delivery URLs. A revision is an immutable stored object belonging to that photo. Original imports, manual uploads, and AI edits all create revisions; they never overwrite a prior revision.
+
+## Review and publication state
+
+Review state answers whether a revision has been approved or rejected. Publication state answers which revision is currently delivered for a photo. These are separate concerns so an organisation can require approval before publication or temporarily publish while review remains pending.
+
+## Output format
+
+An output format defines width, height, fit, file format, and quality for generated variants. A category may select which formats apply. Variants belong to a specific revision, not only to the photo.
+
+## Access token
+
+A media access token is a hashed secret with an optional expiry and one or more scopes. V1 scopes can target a category, micro bucket, or photo. Tokens are used only for protected delivery; they are not API authentication credentials.

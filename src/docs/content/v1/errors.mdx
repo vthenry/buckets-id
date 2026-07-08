@@ -1,0 +1,55 @@
+---
+title: Errors and status codes
+description: Handle the shared error envelope, validation details, asynchronous states, and retryable failures.
+section: Reference
+order: 160
+slug: /docs/v1/errors
+api_version: v1
+updated_at: 2026-07-04
+keywords:
+  - error code
+  - request id
+  - 422
+---
+
+## Error envelope
+
+Public JSON errors use one machine-readable envelope:
+
+```json
+{
+  "error": {
+    "code": "SYNC_OBJECT_OUTSIDE_INCOMING_PREFIX",
+    "message": "The object key is outside the configured incoming prefix.",
+    "details": {
+      "object_key": "example/path/image.jpg"
+    },
+    "request_id": "3f047e76-8535-4d09-a5d8-b4ab2a1ab25c"
+  }
+}
+```
+
+Use `error.code` for application behavior, `message` for humans, `details` for structured context, and `request_id` when contacting support.
+
+## Validation errors
+
+A `422` response also contains `validation_errors`, with the input location, message, and validation type for each issue.
+
+## Common status codes
+
+| Status | Meaning |
+|---|---|
+| 200 / 201 | Synchronous success or resource creation |
+| 202 | Asynchronous job accepted |
+| 204 | Success with no response body |
+| 400 | Invalid request for the current state |
+| 401 | Missing, invalid, or expired authentication |
+| 403 | Authenticated but not permitted |
+| 404 | Resource not found within the tenant boundary |
+| 409 | Resource-state conflict or missing prerequisite |
+| 422 | Request schema validation failure |
+| 502 | Storage or another required upstream failed |
+
+## Retry policy
+
+Retry network failures, selected `502` responses, and failed asynchronous work only with bounded exponential backoff. Do not blindly retry `400`, `403`, `404`, or mapping-related `409` responses without correcting the request or configuration.

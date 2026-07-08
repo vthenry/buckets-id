@@ -1,0 +1,62 @@
+---
+title: DigitalOcean Spaces
+description: Configure the single V1 storage connection, prefixes, permissions, tests, and credential rotation.
+section: Storage
+order: 60
+slug: /docs/v1/storage/digitalocean-spaces
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - GET /api/v1/storage-connection
+  - PUT /api/v1/storage-connection
+  - POST /api/v1/storage-connection/test
+keywords:
+  - spaces
+  - incoming prefix
+  - managed prefix
+---
+
+## Required connection values
+
+V1 supports one DigitalOcean Space per organisation. Provide its region, Space name, access key, secret key, incoming prefix, and managed prefix. An endpoint URL is derived from the region unless you explicitly configure one for a compatible environment.
+
+<Callout type="warning" title="Frontmatter typo protection">Never put credentials in documentation, screenshots, source control, frontend environment variables, or client-visible error messages.</Callout>
+
+## Permissions
+
+The Spaces key must be able to list eligible source objects, read source objects, write managed originals and revisions, read delivered objects, and inspect object metadata. Restrict the key to the required Space whenever your DigitalOcean configuration permits it.
+
+## Incoming prefix
+
+The incoming prefix identifies source objects that synchronization is allowed to inspect. It is configurable per organisation and normalized to one trailing slash.
+
+Examples:
+
+```text
+incoming/
+uploads/production/
+tenants/example/media-in/
+```
+
+Exact-object and prefix synchronization requests must remain inside this boundary.
+
+## Managed prefix
+
+The managed prefix is reserved for buckets.id object keys. Imported originals, manual revisions, AI revisions, watermarked objects, and output variants are written beneath it. Your application should not overwrite or rename these objects directly.
+
+## Connection testing
+
+Run the connection test after first setup and after credential, region, Space, or prefix changes. A successful test marks the connection active. A failed test keeps the error state available to the dashboard without returning the stored secret.
+
+## Credential rotation
+
+<Steps>
+  <div>Create a replacement Spaces access key.</div>
+  <div>Update the connection with both the new access key ID and secret.</div>
+  <div>Run the connection test and one preview synchronization.</div>
+  <div>Revoke the previous key in DigitalOcean only after the new key succeeds.</div>
+</Steps>
+
+## Browser CORS
+
+The normal synchronization and delivery paths run through the API and worker, so the Space does not need to be public. Add Space CORS rules only when a deliberate browser-to-Spaces upload flow requires them.

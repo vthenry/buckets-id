@@ -1,0 +1,37 @@
+---
+title: Protected delivery
+description: Issue scoped, expiring access tokens for non-public published photos.
+section: Media delivery
+order: 150
+slug: /docs/v1/media/protected
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/access-tokens
+  - GET /api/v1/media/{photo_id}
+keywords:
+  - media token
+  - token scope
+  - protected image
+---
+
+## Token scopes
+
+A protected media token can allow one category, one micro bucket, or one photo. It may include an expiry time. The server stores only a token hash and updates last-used metadata when a request succeeds.
+
+## Request format
+
+```text
+GET /api/v1/media/{photo_id}?token=YOUR_MEDIA_ACCESS_TOKEN
+GET /api/v1/media/{photo_id}?preset=portrait-800&token=YOUR_MEDIA_ACCESS_TOKEN
+```
+
+The token is a media-delivery credential, not a user JWT or API client JWT.
+
+## Distribution guidance
+
+Use short expiries when sharing outside your trusted backend. Avoid placing protected URLs in public pages, analytics payloads, referrer-bearing third-party links, support screenshots, or logs.
+
+## Revocation
+
+Revoking the token blocks later requests without unpublishing the photo. Unpublishing blocks delivery regardless of token validity.

@@ -1,0 +1,43 @@
+---
+title: Security
+description: Protect tenant data, storage credentials, JWTs, API client secrets, media tokens, and internal worker controls.
+section: Reference
+order: 170
+slug: /docs/v1/security
+api_version: v1
+updated_at: 2026-07-04
+keywords:
+  - secret handling
+  - tenant isolation
+  - worker routes
+---
+
+## Secret classes
+
+Treat these values as secrets:
+
+- signup access code;
+- DigitalOcean Spaces secret key;
+- API client secret;
+- refresh cookie;
+- user and client bearer JWTs;
+- protected media access tokens; and
+- worker service token.
+
+Never include them in documentation examples, screenshots, frontend bundles, analytics, exception traces, or source control.
+
+## Tenant isolation
+
+Every authenticated management and integration query must constrain resources by the organisation ID from the verified token. A guessed UUID must not bypass tenant scoping.
+
+## Internal routes
+
+Worker callbacks remain protected by application authentication and deployment network controls. They are excluded from OpenAPI and Scalar, but exclusion from documentation is not an authorization mechanism.
+
+## Scalar request testing
+
+Scalar does not receive a prefilled production token, does not persist authentication by buckets.id configuration, does not use an external proxy, and has Agent/MCP functionality disabled for V1. Paste only short-lived test tokens into environments you trust.
+
+## Reporting
+
+Include the affected environment, request ID, approximate time, and non-secret reproduction details in a security report. Rotate exposed credentials immediately rather than waiting for investigation to finish.

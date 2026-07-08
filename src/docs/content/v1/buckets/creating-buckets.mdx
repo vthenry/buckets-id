@@ -1,0 +1,40 @@
+---
+title: Creating buckets
+description: Create a logical micro bucket for any external entity and attach categorized photo records.
+section: Micro buckets
+order: 80
+slug: /docs/v1/buckets/creating-buckets
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/buckets
+  - POST /api/v1/buckets/{bucket_id}/photos
+keywords:
+  - bucket uuid
+  - photo record
+  - metadata
+---
+
+## Create the logical entity container
+
+A bucket requires a display name and may include tenant-defined JSON metadata. The returned UUID is the stable internal bucket identifier.
+
+```json
+{
+  "display_name": "Ari Santos",
+  "metadata_json": {
+    "team": "academy-a",
+    "status": "active"
+  }
+}
+```
+
+Create an external entity mapping immediately after the bucket so your application can resolve it without storing the buckets.id UUID as its primary identity.
+
+## Add photos
+
+A photo belongs to one bucket and one category. It may have a label and JSON metadata. A photo can exist before its first revision, which allows mappings to be prepared before source upload.
+
+## Archiving
+
+Archiving removes the bucket from active lists but preserves photos, mappings, revisions, audit history, and any information required for a controlled restore or migration. Do not use archive as a substitute for a data-erasure workflow.

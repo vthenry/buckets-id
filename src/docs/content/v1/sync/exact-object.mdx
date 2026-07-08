@@ -1,0 +1,52 @@
+---
+title: Sync one photo
+description: Import one exact DigitalOcean Spaces object through an asynchronous, mapping-aware synchronization job.
+section: Synchronization
+order: 90
+slug: /docs/v1/sync/exact-object
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - POST /api/v1/client/sync/object
+  - POST /api/v1/sync-jobs
+  - GET /api/v1/sync-jobs/{job_id}
+keywords:
+  - exact object
+  - asynchronous job
+  - duplicate detection
+---
+
+## When to use exact-object sync
+
+Exact-object synchronization is the preferred integration path after your application uploads one known source image. It avoids scanning unrelated folders and gives the fastest mapping feedback.
+
+## Request rules
+
+The object key must be inside the configured incoming prefix. Use the complete Space object key, not a public URL and not a local filesystem path.
+
+```json
+{
+  "object_key": "incoming/models/MODEL-182/profile.jpg",
+  "mode": "import_mapped"
+}
+```
+
+`preview` inspects metadata and mappings without importing. `import_mapped` imports only when all required mappings resolve.
+
+## Job states
+
+| State | Meaning |
+|---|---|
+| queued | Accepted and waiting for a worker |
+| running | Discovery or import is in progress |
+| completed | All eligible work completed |
+| completed_with_errors | At least one item failed while the job still completed |
+| failed | The job could not complete |
+
+## Duplicate and changed objects
+
+The worker compares known source object information and revision checksums. An unchanged mapped object is recorded without creating another revision. A changed object creates a new immutable original-import revision rather than overwriting the previous revision.
+
+## Retry guidance
+
+Retry failed jobs only after fixing the underlying problem, such as missing metadata, missing mapping, invalid credentials, or a source object outside the prefix. Repeating a successful exact-object request should remain safe because duplicate content does not need another revision.

@@ -1,0 +1,47 @@
+---
+title: Public delivery
+description: Deliver only the currently published revision or one of its generated output formats.
+section: Media delivery
+order: 140
+slug: /docs/v1/media/public
+api_version: v1
+updated_at: 2026-07-04
+related_reference:
+  - GET /api/v1/media/{photo_id}
+keywords:
+  - public image url
+  - output preset
+  - cache control
+---
+
+## Delivery URL
+
+A public photo is delivered through the buckets.id media endpoint:
+
+```text
+https://api.buckets.id/api/v1/media/{photo_id}
+```
+
+Request a generated format by slug:
+
+```text
+https://api.buckets.id/api/v1/media/{photo_id}?preset=square-400
+```
+
+Only the photo's current `published_revision_id` is eligible. Draft and rejected revisions are not delivered by changing an object key or query parameter.
+
+## Why not use direct Space URLs
+
+Direct object URLs bypass publication state, protected access, output-format selection, watermark configuration, custom media domains, and future delivery policy. Treat object keys as storage implementation details.
+
+## Caching
+
+The API returns cache headers appropriate for the current V1 delivery implementation. Clients should use the stable photo URL and allow buckets.id to resolve the currently published revision.
+
+## Watermarks
+
+When watermarking is enabled, buckets.id applies the organisation watermark to generated delivery variants rather than altering the immutable source revision. Changing watermark settings affects future variant generation; regenerate or republish formats when an existing delivered variant must change.
+
+## Custom media domains
+
+An organisation may configure a verified media hostname in the dashboard. Verification proves control of the hostname before it is used for delivery. Continue to build URLs from the delivery URL returned by the API rather than concatenating a hostname and object key yourself; this keeps custom-domain, publication, token, and output-format behavior consistent.
